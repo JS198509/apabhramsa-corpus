@@ -17,6 +17,12 @@ import openpyxl
 SRC = sys.argv[1]
 OUT = "data"
 
+# Verse-level text of these works is NOT exported (edition rights still to be decided,
+# see docs/rights.md). Their term rows (word, chaya, gloss) are exported as usual.
+# Yogindu / Joindu = Paramatmaprakasa (Jaina_Doha stratum, Upadhye's edition).
+RESTRICTED_VERSE_AUTHORS = ("Yogīndu", "Joindu", "Yogindu")
+RESTRICTED_VERSE_COLUMNS = ("apa", "chaya", "full_verse_ms_G", "tibetan", "tibetan_ref")
+
 # sheet -> (output file, [(workbook header, public column name)])
 SPEC = {
  "Standalone_Doha": ("standalone_doha_terms.tsv", [
@@ -78,6 +84,14 @@ def sheet_rows(wb, name):
 
 def main():
     wb = openpyxl.load_workbook(SRC, read_only=True)
+    skipped = [n for n in wb.sheetnames if n not in SPEC and n not in ("README","Caryagiti_JunePilot")]
+    for n in skipped:
+        print(f"WARNING: sheet '{n}' is not in SPEC and was NOT exported (add it deliberately)")
+    import os, datetime
+    m = re.search(r"_v(\d+)", os.path.basename(SRC))
+    json.dump({"workbook": os.path.basename(SRC), "version": int(m.group(1)) if m else None,
+               "exported_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
+              open(f"{OUT}/SOURCE.json", "w"), indent=1)
     tables = {}
     for sheet, (fname, cols) in SPEC.items():
         rows = []
@@ -94,6 +108,12 @@ def main():
                 seen[r["id"]] = seen.get(r["id"], 0) + 1
                 if seen[r["id"]] > 1:
                     r["id"] = f'{r["id"]}~{seen[r["id"]]}'
+        if sheet == "Doha_Verses":
+            for r in rows:
+                if any(a in r["author"] for a in RESTRICTED_VERSE_AUTHORS):
+                    for c in RESTRICTED_VERSE_COLUMNS:
+                        r[c] = ""
+                    r["edition"] = "verse text withheld (edition rights pending); see term rows"
         tables[sheet] = rows
         with open(f"{OUT}/{fname}", "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=[n for _, n in cols], delimiter="\t",
@@ -105,6 +125,8 @@ def main():
     with open(f"{OUT}/parallel.jsonl", "w", encoding="utf-8") as f:
         n = 0
         for r in tables["Doha_Verses"]:
+            if not r["apa"]:
+                continue   # withheld verse text
             f.write(json.dumps({"id": r["id"], "stratum": "Doha", "source": r["work"],
               "locus": r["locus"], "apa": r["apa"], "sanskrit": r["chaya"],
               "tibetan": r["tibetan"], "basis": r["chaya_basis"]}, ensure_ascii=False)+"\n"); n += 1
