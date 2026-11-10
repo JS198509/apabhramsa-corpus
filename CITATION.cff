@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this database, please cite it."
+title: "Apabhraṃśa Corpus: a word-level database of Apabhraṃśa and Old Bengali terms"
+authors:
+  - family-names: Schott
+    given-names: Julian
+    affiliation: "University of Vienna"
+repository-code: "https://github.com/JS198509/apabhramsa-corpus"
+license: CC-BY-4.0
+version: "0.1.0"
