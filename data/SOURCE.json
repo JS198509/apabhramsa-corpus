@@ -1,5 +1,9 @@
 {
- "workbook": "apabhramsa_term_database_v8.xlsx",
- "version": 8,
- "exported_at": "2026-11-10T08:25:57+00:00"
+ "table": "data/entries.tsv",
+ "built_with": "scripts/build_entries.py --rights repo",
+ "inputs": {
+  "apa_glossary.tsv / apa_parallel_corpus.jsonl": "Apabhraṃśa pipeline export v8.1 (2026-11-23)",
+  "Jaina · Dohā": "Paramātmaprakāśa working sheet, term rows up to II.45 (2026-12-27)"
+ },
+ "built_at": "2026-12-30"
 }

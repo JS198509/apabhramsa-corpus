@@ -1,33 +1,43 @@
 #!/usr/bin/env python3
-"""Validate data/: headers, unique IDs, no withheld columns, no Draft-CGK leakage."""
-import csv, json, sys, glob, os, re
+"""Validate data/entries.tsv: header, row shape, lemma grouping, and the rights policy
+(docs/rights.md): no Caryāgīti rows from the unpublished Draft CGK, no provisional rows from
+unpublished sources, no Paramātmaprakāśa verse text."""
+import csv, re, sys
+
+COLS = ['lemma', 'source', 'label', 'context', 'chāyā (word ‖ verse)',
+        'Tibetan / other languages (word ‖ verse)', 'English (word ‖ verse)',
+        'dictionary entries', 'grammatical form', 'discussion']
 ok = True
 def fail(msg):
-    global ok; ok = False; print("FAIL:", msg)
+    global ok; ok = False; print('FAIL:', msg)
 
-FORBIDDEN_HEADERS = {"commentary_sanskrit","commentary_tibetan","mekhalatika","context_pada",
-                     "variants_draft","chaya_draft","english_draft","old_bengali","ob_term"}
-ID_FILES = ["standalone_doha_terms","doha_verses","tantra_verses","tantra_terms",
-            "caryagiti_terms","caryagiti_padas"]
-for name in ID_FILES:
-    p = f"data/{name}.tsv"
-    if not os.path.exists(p): fail(f"missing {p}"); continue
-    with open(p, encoding="utf-8", newline="") as f:
-        r = csv.DictReader(f, delimiter="\t"); rows = list(r)
-    bad = FORBIDDEN_HEADERS & set(r.fieldnames)
-    if bad: fail(f"{p}: withheld columns present: {bad}")
-    ids = [x["id"] for x in rows]
-    if any(not i for i in ids): fail(f"{p}: empty id")
-    dup = {i for i in ids if ids.count(i) > 1}
-    if dup: fail(f"{p}: duplicate ids, e.g. {sorted(dup)[:3]}")
-    print(f"ok  {p}: {len(rows)} rows")
+with open('data/entries.tsv', encoding='utf-8', newline='') as f:
+    rows = list(csv.reader(f, delimiter='\t'))
+head, rows = rows[0], rows[1:]
+if head != COLS: fail(f'header differs from the schema: {head}')
+for i, r in enumerate(rows, 2):
+    if len(r) != len(COLS): fail(f'line {i}: {len(r)} cells'); continue
+    if not r[0] or not r[1] or not r[2]: fail(f'line {i}: lemma, source and label are required')
+    if not re.search(r'\[[^\]]+\]\s*$', r[1]): fail(f'line {i}: source lacks a row id [..]')
 
-# Draft-CGK leakage: the markers the workbook uses for withheld text
-for p in glob.glob("data/*.tsv") + glob.glob("data/*.jsonl"):
-    t = open(p, encoding="utf-8").read()
-    if p.endswith("caryagiti_terms.tsv") or p.endswith("caryagiti_padas.tsv"):
-        if re.search(r"Draft CGK chāyā|Variants \(Draft", t): fail(f"{p}: Draft CGK marker present")
-for line in open("data/parallel.jsonl", encoding="utf-8"):
-    json.loads(line)
-print("ok  data/parallel.jsonl parses")
+# rows of one lemma must follow each other directly
+seen, prev = set(), None
+for r in rows:
+    if r[0] != prev:
+        if r[0] in seen: fail(f'lemma rows not contiguous: {r[0][:60]}')
+        seen.add(r[0]); prev = r[0]
+
+text = '\n'.join('\t'.join(r) for r in rows)
+for pat, why in [(r'Draft CGK', 'Draft CGK material'), (r'Chakraborty', 'Draft CGK material'),
+                 (r'Caryāgīti', 'Caryāgīti rows are not public until re-sourced'),
+                 (r'PROVISIONAL', 'provisional rows from unpublished sources')]:
+    if re.search(pat, text): fail(f'{why} present ({pat})')
+for i, r in enumerate(rows, 2):
+    if r[2].startswith('Jaina') and not r[3].startswith('(verse text withheld'):
+        fail(f'line {i}: Paramātmaprakāśa verse text must be withheld')
+
+ids = [re.search(r'\[([^\]]+)\]\s*$', r[1]).group(1) for r in rows if re.search(r'\[([^\]]+)\]\s*$', r[1])]
+dup = {i for i in ids if ids.count(i) > 1} if len(ids) < 20000 else set()
+if dup: print(f'note: {len(dup)} row ids occur more than once (repeated tokens in one verse)')
+print(f'ok  data/entries.tsv: {len(rows)} rows, {len(seen)} lemmata' if ok else 'validation failed')
 sys.exit(0 if ok else 1)

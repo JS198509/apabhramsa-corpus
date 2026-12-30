@@ -1,25 +1,26 @@
-# Schema
+# Schema of `data/entries.tsv`
 
-All TSV files: UTF-8, tab-separated, header row, one record per line. Line breaks inside a cell are
-written ` ¶ `. Empty = no data. IDs are stable keys; if the working workbook reused an ID, later
-rows carry a `~2`, `~3` suffix.
+UTF-8, tab-separated, header row, one attested occurrence per line. Empty cell = no data.
+Rows are sorted by lemma; all rows of one lemma are contiguous.
 
-## Term tables (`standalone_doha_terms`, `tantra_terms`, `caryagiti_terms`)
-`id` · `author`/`work`/`locus` (where the form occurs) · `apa_term` (the attested form) ·
-`context_verse` · `chaya` (Sanskrit equivalent) · **`chaya_basis`** (what the chāyā rests on) ·
-`commentary_gloss` (sentence of the commentary containing the equivalent) · `tibetan` ·
-`english_gloss` · `grammar` · `mw_auto` (Monier-Williams senses of the chāyā) · `psm_auto`
-(Pāia-sadda-mahaṇṇavo homographs for the Apa. form) · `testimonia` · `status`.
+| # | Column | Rule |
+|---|---|---|
+| 1 | `lemma` | Apabhraṃśa headword. Nouns and adjectives as stem (`citta`, `sahāva`), verbs as root with hyphen (`jāṇ-`, `bhaṇ-`), pronouns as `ta-/sa- (tad)`, `ja- (yad)`, `haũ (asmad)` etc. Spelling variants of the same word follow in the same cell as `(var. …)`, then `— forms: …` lists every attested form. Variants are recognised across b/v, ṇ/n, single/double consonants and ya-/va-śruti; vowel length and retroflex/dental are kept apart; nominal homographs are separated by their chāyā (bhava ≠ bhaya). |
+| 2 | `source` | `author, work, locus — edition / basis  [row id]`. The row id is stable. Ids repeat only where one form occurs twice in one verse. |
+| 3 | `label` | `tradition · genre`: `Bauddha · Dohā`, `Bauddha · Tantra (vajragīti)`, `Jaina · Dohā` (further traditions, e.g. Kabīr, as they are added). |
+| 4 | `context` | the whole verse or pāda; the word is marked `⟨ ⟩`. Withheld text is replaced by a note. |
+| 5 | `chāyā (word ‖ verse)` | Sanskrit equivalent of the word ` ‖ ` chāyā of the whole verse, the equivalent marked `⟨ ⟩` where it is found. |
+| 6 | `Tibetan / other languages (word ‖ verse)` | equivalent of the word (only when found in the verse's own translation) ` ‖ ` the translation of the verse; `(transliterated …)` / `(absent)` where the canonical text has no translation. |
+| 7 | `English (word ‖ verse)` | gloss of the word ` ‖ ` translation of the verse. |
+| 8 | `dictionary entries` | `MW:` Monier-Williams senses of the chāyā, `PSM:` Pāia-sadda-mahaṇṇavo hits, `DM:` DharmaMitra translation of the chāyā word; `MW (auto)` and `MW <headword> <page,col>` in the Jaina rows. All automatic. |
+| 9 | `grammatical form` | curated note, else `(auto, per chāyā) …` = read off the Sanskrit chāyā, not the Apabhraṃśa ending. |
+| 10 | `discussion` | `status:` CURATED / AUTO · `basis:` what the chāyā rests on · notes · `comm.:` the sentence of the commentary that glosses the word · `[→ ADD]` flags. |
 
-`chaya_basis` values: `PRIMARY…` (commentary/editor), `PARTIAL PRIMARY`, `CONJECTURE (Claude)`,
-`NO MATCH … [→ ADD]` (to be checked), `Munidatta pratīka` (Old Bengali lost; word known only from
-the commentary's lemma).
+## Basis values
+`PRIMARY …` (commentary or editor gives it) · `PARTIAL PRIMARY` · `CONJECTURE (Claude)` (from the
+Tibetan and context, not a philological judgement) · `Vṛtti chāyā, auto <score>` (Brahmadeva,
+automatically aligned) · `NO MATCH … [→ ADD]` (to be checked).
 
-## Verse tables (`doha_verses`, `tantra_verses`, `caryagiti_padas`)
-Verse/pāda-level records with Apabhraṃśa, chāyā, Tibetan and edition/source references.
-
-## `parallel.jsonl`
-`{id, stratum, source, locus, apa, sanskrit, tibetan, [english], basis}`
-
-## `glossary.tsv`
-`term, chaya, tibetan, gloss, basis, stratum, locus`
+## Separators
+` ‖ ` separates the word level from the verse level inside one cell; ` · ` separates the parts of
+`discussion`; `⟨ ⟩` marks the word in a verse.

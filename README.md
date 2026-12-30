@@ -1,44 +1,59 @@
-# Apabhraṃśa Corpus
+# Apabhraṃśa Corpus (PADA)
 
-An open, word-level database of Apabhraṃśa and Old Bengali terms from the dohā, tantra-gīti and
-caryāgīti literature: each attested form with its verse context, Sanskrit *chāyā*, Tibetan
-equivalent, gloss, grammatical note, dictionary pointers (MW, PSM) and an explicit record of
-**what each chāyā rests on** (commentary, edition, conjecture).
+An open, word-level database of Apabhraṃśa from the dohā and tantra-gīti literature, Buddhist
+and Jaina: every attested form, in its verse context, with Sanskrit *chāyā*, Tibetan equivalent,
+English, dictionary entries, grammatical form, and an explicit record of **what each chāyā rests
+on** (commentary, edition, conjecture).
 
 Maintained by Julian Schott (University of Vienna). Built to be reused, corrected and extended —
-for philology, for lexicography, and as aligned parallel data for machine translation
-(e.g. DharmaMitra).
+for philology, for lexicography, and as aligned data for machine translation (e.g. DharmaMitra).
 
-## What is in `data/`
+## The data: one table
 
-| File | Content | Rows |
+[`data/entries.tsv`](data/entries.tsv): one row per attested occurrence, 5,014 rows under
+2,952 lemmata.
+
+| Column | Content |
+|---|---|
+| `lemma` | Apabhraṃśa headword. All spelling variants of the word stand in the same cell, `(var. …)`, followed by the attested forms; the rows of one lemma follow each other directly |
+| `source` | author, work, locus — edition and basis — `[row id]` |
+| `label` | tradition · genre: `Bauddha · Dohā`, `Bauddha · Tantra (vajragīti)`, `Jaina · Dohā` |
+| `context` | the whole verse or pāda, the word marked `⟨ ⟩` |
+| `chāyā (word ‖ verse)` | the word's Sanskrit equivalent ‖ the verse's chāyā, equivalent marked `⟨ ⟩` |
+| `Tibetan / other languages (word ‖ verse)` | the word's equivalent ‖ the canonical translation of the verse |
+| `English (word ‖ verse)` | gloss of the word ‖ translation of the verse |
+| `dictionary entries` | Monier-Williams, Pāia-sadda-mahaṇṇavo, DharmaMitra senses (automatic, labelled) |
+| `grammatical form` | curated note, or `(auto, per chāyā) …` |
+| `discussion` | status (CURATED / AUTO), basis of the chāyā, notes, the commentary's gloss on the word, `[→ ADD]` flags |
+
+| Stratum | Rows | Sources |
 |---|---|---|
-| `standalone_doha_terms.tsv` | Term rows: Kāṇha, Tilopa, Saraha dohās | ~2,460 |
-| `doha_verses.tsv` | Verse-level table for the same dohās | 185 |
-| `tantra_verses.tsv`, `tantra_terms.tsv` | Apabhraṃśa stanzas in Hevajra, Kṛṣṇayamāri, Buddhakapāla, Sarvabuddhasamāyoga, Ḍākārṇava (verses and terms) | 46 / 588 |
-| `caryagiti_terms.tsv`, `caryagiti_padas.tsv` | Caryāgīti: Munidatta's glosses, Tibetan (Tōh. 2293), English glosses, grammar. **The Old Bengali word, chāyā and context columns are withheld for now**, see [docs/rights.md](docs/rights.md) | 2,387 / 257 |
-| `parallel.jsonl` | One record per verse: Apabhraṃśa, Sanskrit, Tibetan, (English), basis | 231 |
-| `glossary.tsv` | Flat term → chāyā → Tibetan → gloss list | ~3,050 |
-| `sources.tsv`, `legend.tsv` | Sources consulted and abbreviations | |
+| Bauddha · Dohā | 2,459 | Kāṇha (Amitavajra, Mekhalāṭīkā), Tilopā (Sārārthapañjikā), Saraha (Mathes & Szántó 2024) |
+| Bauddha · Tantra (vajragīti) | 588 | Hevajra, Kṛṣṇayamāri, Buddhakapāla (Abhayapaddhati), Sarvabuddhasamāyoga, Ḍākārṇava |
+| Jaina · Dohā | 1,967 | Yogīndu's Paramātmaprakāśa with Brahmadeva's Vṛtti (ed. Upadhye), term rows; verse text withheld |
 
-Column definitions: [docs/schema.md](docs/schema.md).
+The Caryāgīti stratum is not yet included: it will be re-sourced from published editions, see
+[docs/rights.md](docs/rights.md). `data/sources.tsv` lists the sources consulted, `data/legend.tsv`
+the abbreviations. Full column definitions: [docs/schema.md](docs/schema.md).
 
 ## Read this before relying on a row
 
-* `chaya_basis` says where the chāyā comes from. `PRIMARY` = given by a commentary or editor.
-  `CONJECTURE (Claude)` = built from the Tibetan and context, **not** a philological judgement.
-* `mw_auto` and `psm_auto` are automatic dictionary pointers, context-free, not meanings.
+* The basis in `discussion` says where the chāyā comes from. `PRIMARY` = given by a commentary or
+  editor. `CONJECTURE (Claude)` = built from the Tibetan and context, **not** a philological judgement.
+* Lemma, variant grouping and automatic grammatical forms are derived by rule from the form and
+  its chāyā. They are a first sorting, to be corrected.
+* Dictionary entries marked `MW:`, `PSM:`, `DM:` or `(auto)` are context-free pointers, not meanings.
 * `[→ ADD]` marks places still to be checked at the primary source.
 * This is a working scholarly dataset, not an edition. Corrections are welcome.
 
 ## Using and extending it
 
 ```bash
-python3 scripts/validate.py          # check the data files
+python3 scripts/validate.py          # check the table and the rights policy
 ```
 
-Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). Add or correct rows in the TSV files; keep
-IDs stable; give a source for every chāyā.
+`scripts/build_entries.py` rebuilds the table from the project's working exports (see
+[docs/updating.md](docs/updating.md)). Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence and citation
 

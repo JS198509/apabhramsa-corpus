@@ -1,17 +1,20 @@
 # Updating the data
 
-The working database lives as `apabhramsa_term_database_vN.xlsx` in Drive (rebuilt by the
-Apabhraṃśa pipeline; the Jaina_Doha stratum from the Paramātmaprakāśa work joins it at the
-close-out of that project). The repo is rebuilt from the newest `vN`:
+`data/entries.tsv` is built by `scripts/build_entries.py` from the working exports of the
+Apabhraṃśa pipeline (kept with the project in Drive, not in this repository):
+
+* `apa_glossary.tsv` and `apa_parallel_corpus.jsonl` (term and verse exports of the pipeline),
+* for the Jaina stratum, the term and verse tabs of the Paramātmaprakāśa working sheet, as JSON
+  arrays, until that stratum is merged into the pipeline.
 
 ```bash
-python3 scripts/export_public.py path/to/apabhramsa_term_database_vN.xlsx
+python3 scripts/build_entries.py --glossary apa_glossary.tsv --corpus apa_parallel_corpus.jsonl \
+    --jaina-terms terms.json --jaina-verses verses.json --rights repo --no-xlsx --out data/entries
 python3 scripts/validate.py
-git add -A && git commit -m "Update data from vN" && git push
+git add -A && git commit -m "Update entries" && git push
 ```
 
-`data/SOURCE.json` records which workbook version the data comes from. A weekly scheduled task
-checks Drive for a newer `vN` and runs exactly these steps.
-
-New sheets in the workbook are **not** exported until added to `SPEC` in `export_public.py`
-(the script warns). Rights-restricted material is handled by `RESTRICTED_*` rules in the same file.
+`--rights repo` applies [rights.md](rights.md): it leaves out the Caryāgīti rows, rows from
+unpublished sources, and the Paramātmaprakāśa verse text. Lemmata and variant groups are always
+computed after that filter, so withheld forms never appear in a lemma cell. `data/SOURCE.json`
+records which exports the table was built from.
